@@ -63,3 +63,26 @@ test('CSS accessibility, reduced-motion, and compositor-only photo developing', 
   assert.ok(css.includes('.ejecting-photo-frame::after'), 'Ejecting photo frame must use compositor opacity overlay');
   assert.ok(!css.includes('will-change: filter'), 'Heavy filter animation should be replaced by opacity overlay');
 });
+
+test('HTML metadata, production bundle pruning, and template asset cleanup', async () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+  assert.ok(html.includes('<html lang="id">'), 'HTML lang must be Indonesian (id)');
+  assert.ok(html.includes('name="theme-color"'), 'HTML must define theme-color meta');
+
+  const files = fs.readdirSync(path.resolve('dist/assets'));
+  const jsFile = files.find(f => f.endsWith('.js'));
+  const jsBundle = fs.readFileSync(path.resolve('dist/assets', jsFile), 'utf8');
+  assert.ok(!jsBundle.includes('Kustomisasi Demo'), 'Dev EditorModal must not be bundled in production');
+  assert.ok(!jsBundle.includes('MADE WITH GIFTKUY'), 'Dev BrandFooter must not be bundled in production');
+
+  const unused = [
+    'src/App.css',
+    'src/assets/hero.png',
+    'src/assets/react.svg',
+    'src/assets/vite.svg',
+    'public/icons.svg',
+  ];
+  for (const rel of unused) {
+    assert.ok(!fs.existsSync(path.resolve(rel)), `Unused template file ${rel} should be removed`);
+  }
+});

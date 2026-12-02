@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import type { GiftConfig, Memory, ActiveModal } from './types';
 import { DEFAULT_CONFIG, MEMORIES } from './data/memories';
 import { playShutterAndMotorSfx, playPaperFlipSfx, warmupAudio } from './audio/soundEffects';
@@ -11,11 +11,15 @@ import { PrintsGrid } from './components/PrintsGrid';
 import { LetterReward } from './components/LetterReward';
 import { PolaroidModal } from './components/PolaroidModal';
 import { LetterModal } from './components/LetterModal';
-import { EditorModal } from './components/EditorModal';
-import { BrandFooter } from './components/BrandFooter';
 import { Toast } from './components/Toast';
 
-const isDev = import.meta.env.DEV;
+const DevBrandFooter = import.meta.env.DEV
+  ? lazy(() => import('./components/BrandFooter').then((m) => ({ default: m.BrandFooter })))
+  : null;
+
+const DevEditorModal = import.meta.env.DEV
+  ? lazy(() => import('./components/EditorModal').then((m) => ({ default: m.EditorModal })))
+  : null;
 
 export default function App() {
   const [config, setConfig] = useState<GiftConfig>(DEFAULT_CONFIG);
@@ -38,22 +42,23 @@ export default function App() {
   const [selectedPrintIndex, setSelectedPrintIndex] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Timer tracking for cleanup on unmount
+  // Timer and latest recipient refs
   const toastTimerRef = useRef<number | null>(null);
   const shutterTimersRef = useRef<number[]>([]);
+  const recipientRef = useRef<string>(config.recipient);
+
+  useEffect(() => {
+    recipientRef.current = config.recipient;
+  }, [config.recipient]);
 
   useEffect(() => {
     const handleFirstTouch = () => {
       warmupAudio();
-      window.removeEventListener('pointerdown', handleFirstTouch);
-      window.removeEventListener('touchstart', handleFirstTouch);
     };
-    window.addEventListener('pointerdown', handleFirstTouch, { passive: true });
-    window.addEventListener('touchstart', handleFirstTouch, { passive: true });
+    window.addEventListener('pointerdown', handleFirstTouch, { once: true, passive: true });
 
     return () => {
       window.removeEventListener('pointerdown', handleFirstTouch);
-      window.removeEventListener('touchstart', handleFirstTouch);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       shutterTimersRef.current.forEach((id) => clearTimeout(id));
     };
@@ -71,6 +76,7 @@ export default function App() {
 
   const totalShots = MEMORIES.length;
   const remainingCount = totalShots - currentShot;
+  const isRollComplete = totalShots > 0 && currentShot === totalShots;
 
   // Shutter action
   const handleShutter = useCallback(() => {
@@ -108,18 +114,19 @@ export default function App() {
 
     // 2550ms: Complete ejection and land on desk
     const t3 = window.setTimeout(() => {
+      shutterTimersRef.current = [];
       setCurrentShot(shotIndex + 1);
       setPrintedMemories((prev) => [...prev, mem]);
       setIsEjecting(false);
       setIsBusy(false);
 
       if (shotIndex + 1 === totalShots) {
-        showToast(`Roll selesai! Ada surat terlipat untuk ${config.recipient}.`);
+        showToast(`Roll selesai! Ada surat terlipat untuk ${recipientRef.current}.`);
       }
     }, 2550);
 
     shutterTimersRef.current = [t1, t2, t3];
-  }, [isBusy, currentShot, totalShots, soundEnabled, config.recipient, showToast]);
+  }, [isBusy, currentShot, totalShots, soundEnabled, showToast]);
 
   // Open photo flip modal
   const handleSelectPrint = useCallback(
@@ -134,6 +141,23 @@ export default function App() {
   // Open letter modal
   const handleOpenLetter = useCallback(() => {
     setActiveModal('letter');
+    playPaperFlipSfx(soundEnabled);
+  }, [soundEnabled]);
+
+  const handleOpenEditor = useCallback(() => {
+    setActiveModal('editor');
+  }, []);
+
+  const handleClosePolaroid = useCallback(() => {
+    setActiveModal(null);
+    setSelectedPrintIndex(null);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setActiveModal(null);
+  }, []);
+
+  const handlePlayFlipSound = useCallback(() => {
     playPaperFlipSfx(soundEnabled);
   }, [soundEnabled]);
 
@@ -179,7 +203,7 @@ export default function App() {
         <TopBar
           soundEnabled={soundEnabled}
           onToggleSound={handleToggleSound}
-          onOpenEditor={isDev ? () => setActiveModal('editor') : undefined}
+          onOpenEditor={DevEditorModal ? handleOpenEditor : undefined}
         />
 
         <HeroHeader recipient={config.recipient} totalCount={totalShots} />
@@ -206,14 +230,14 @@ export default function App() {
             />
 
             <LetterReward
-              visible={currentShot === totalShots}
+              visible={isRollComplete}
               recipient={config.recipient}
               onOpenLetter={handleOpenLetter}
             />
           </div>
 
           <div className="bottom-actions">
-            {currentShot === totalShots && (
+            {isRollComplete && (
               <button
                 type="button"
                 className="ghost-btn"
@@ -226,34 +250,37 @@ export default function App() {
         </section>
       </main>
 
-      {isDev && <BrandFooter onOpenEditor={() => setActiveModal('editor')} />}
+      {DevBrandFooter && (
+        <Suspense fallback={null}>
+          <DevBrandFooter onOpenEditor={handleOpenEditor} />
+        </Suspense>
+      )}
 
       {activeModal === 'polaroid' && selectedPrintIndex !== null && (
         <PolaroidModal
           memory={MEMORIES[selectedPrintIndex]}
           index={selectedPrintIndex}
           sender={config.sender}
-          onClose={() => {
-            setActiveModal(null);
-            setSelectedPrintIndex(null);
-          }}
-          onPlayFlipSound={() => playPaperFlipSfx(soundEnabled)}
+          onClose={handleClosePolaroid}
+          onPlayFlipSound={handlePlayFlipSound}
         />
       )}
 
       {activeModal === 'letter' && (
         <LetterModal
           config={config}
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
         />
       )}
 
-      {isDev && activeModal === 'editor' && (
-        <EditorModal
-          config={config}
-          onSave={handleSaveConfig}
-          onClose={() => setActiveModal(null)}
-        />
+      {DevEditorModal && activeModal === 'editor' && (
+        <Suspense fallback={null}>
+          <DevEditorModal
+            config={config}
+            onSave={handleSaveConfig}
+            onClose={handleCloseModal}
+          />
+        </Suspense>
       )}
 
       <Toast message={toastMessage} />
