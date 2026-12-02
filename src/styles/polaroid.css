@@ -181,6 +181,8 @@
       font-weight: 600;
       color: #fbf3e4;
       line-height: 1.02;
+      max-width: 92vw;
+      overflow-wrap: anywhere;
       text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 14) rgba(0, 0, 0, 0.35);
     }
 
@@ -256,7 +258,7 @@
       border-radius: 0.12em;
       z-index: 15;
       pointer-events: none;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
     }
     .sticky-note::before {
       content: '';
@@ -666,11 +668,11 @@
       background: linear-gradient(160deg, #1b282d 0%, #141c20 100%);
       opacity: 0.92;
       will-change: opacity;
-      transition: opacity 2.2s ease-out;
       pointer-events: none;
     }
     .ejecting-photo-frame.developed::after {
       opacity: 0;
+      transition: opacity 2.2s ease-out;
     }
     .ejecting-caption {
       font-family: 'Caveat', cursive;
@@ -679,10 +681,10 @@
       text-align: center;
       margin-top: 0.45em;
       opacity: 0;
-      transition: opacity 0.8s ease 1.1s;
     }
     .ejecting-photo-frame.developed + .ejecting-caption {
       opacity: 1;
+      transition: opacity 0.8s ease 1.1s;
     }
 
     /* Handwritten prompt right under camera */
@@ -851,6 +853,7 @@
       font-weight: 600;
       color: #3a2a1e;
       display: block;
+      overflow-wrap: anywhere;
     }
     .folded-envelope .env-sub {
       font-size: calc(var(--u) * 9.5);
@@ -1033,7 +1036,8 @@
       text-align: center;
       margin-top: calc(var(--u) * 13);
       line-height: 1.1;
-      overflow-wrap: break-word;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .flip-front .big-date {
       font-family: 'JetBrains Mono', monospace;
@@ -1079,13 +1083,16 @@
       line-height: 1.38;
       color: #2f241c;
       margin: auto 0;
-      overflow-wrap: break-word;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .back-sign {
       font-family: 'Caveat', cursive;
       font-size: calc(var(--u) * 19);
       color: var(--ink-muted);
       text-align: right;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .modal-controls {
@@ -1127,6 +1134,7 @@
       font-weight: 600;
       margin-bottom: calc(var(--u) * 12);
       color: #2a1e16;
+      overflow-wrap: anywhere;
     }
     .letter-body {
       font-family: 'Caveat', cursive;
@@ -1135,12 +1143,14 @@
       color: #362920;
       white-space: pre-line;
       margin-bottom: calc(var(--u) * 20);
+      overflow-wrap: anywhere;
     }
     .letter-sign {
       font-family: 'Caveat', cursive;
       font-size: calc(var(--u) * 24);
       color: #5e4939;
       text-align: right;
+      overflow-wrap: anywhere;
     }
 
     /* Customization Drawer Modal */
@@ -1270,13 +1280,17 @@
         animation: none;
         display: none;
       }
+      .flash-overlay {
+        display: none;
+      }
+      .polaroid-camera.recoil {
+        transform: translateZ(0);
+      }
       .polaroid-camera,
-      .flash-overlay,
-      .flash-overlay.fading,
       .eject-bay,
       .ejecting-card,
-      .ejecting-photo-frame::after,
-      .ejecting-caption,
+      .ejecting-photo-frame.developed::after,
+      .ejecting-photo-frame.developed + .ejecting-caption,
       .polaroid-print,
       .letter-reward-wrap,
       .folded-envelope,

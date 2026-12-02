@@ -86,3 +86,22 @@ test('HTML metadata, production bundle pruning, and template asset cleanup', asy
     assert.ok(!fs.existsSync(path.resolve(rel)), `Unused template file ${rel} should be removed`);
   }
 });
+
+test('Review fixes: overflow-wrap anywhere, reduced-motion flash/recoil, multi-shot develop, and readable flip card', async () => {
+  const css = fs.readFileSync(path.resolve('src/styles/polaroid.css'), 'utf8');
+  assert.ok(css.includes('overflow-wrap: anywhere;'), 'User-entered text containers must use overflow-wrap: anywhere');
+  assert.match(
+    css,
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.flash-overlay\s*\{\s*display:\s*none;/,
+    'Reduced-motion must disable flash strobe'
+  );
+  assert.ok(css.includes('.polaroid-camera.recoil'), 'Reduced-motion must reset camera recoil transform');
+  assert.ok(
+    css.includes('.ejecting-photo-frame.developed::after') &&
+      css.match(/\.ejecting-photo-frame\.developed::after\s*\{[^}]*transition:\s*opacity/s),
+    'Opacity transition must live on .developed::after so shots #2-#4 start dark immediately'
+  );
+
+  const polaroidModal = fs.readFileSync(path.resolve('src/components/PolaroidModal.tsx'), 'utf8');
+  assert.ok(!polaroidModal.includes('aria-label="Balik foto polaroid"'), 'flip-scene button must not mask caption/backNote from screen readers');
+});

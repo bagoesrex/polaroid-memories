@@ -30,7 +30,6 @@ export function PolaroidModal({
         type="button"
         className="flip-scene"
         title="Klik untuk membalik foto"
-        aria-label="Balik foto polaroid"
         aria-pressed={isFlipped}
         onClick={handleToggleFlip}
       >
