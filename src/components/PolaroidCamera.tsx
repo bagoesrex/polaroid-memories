@@ -37,11 +37,11 @@ export const PolaroidCamera = memo(function PolaroidCamera({
       : 'ready-led';
 
   const hintText = isBusy
-    ? `mencetak kenangan #${currentShot + 1}...`
+    ? `mencetak kenangan #${currentShot + 1}…`
     : isRollEmpty
       ? 'semua foto tercetak — klik foto untuk membalik, atau buka surat di bawah'
       : currentShot === 0
-        ? 'tekan tombol merah untuk mencetak kenangan pertama...'
+        ? 'tekan tombol merah untuk mencetak kenangan pertama…'
         : `tersisa ${remainingCount} foto lagi di roll ini — klik foto di bawah untuk membaliknya`;
 
   return (

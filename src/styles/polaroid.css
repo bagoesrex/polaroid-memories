@@ -256,6 +256,7 @@
       border-radius: 0.12em;
       z-index: 15;
       pointer-events: none;
+      overflow-wrap: break-word;
     }
     .sticky-note::before {
       content: '';
@@ -639,8 +640,6 @@
       transform: translateY(-14.2em) translateZ(0);
       will-change: transform;
       transition: transform 0.95s cubic-bezier(0.2, 0.85, 0.3, 1);
-      cursor: pointer;
-      touch-action: manipulation;
     }
     .eject-bay.ejecting .ejecting-card {
       transform: translateY(0.5em) translateZ(0);
@@ -659,13 +658,19 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transform: translateZ(0);
-      will-change: filter;
-      filter: brightness(0.2) contrast(0.8) saturate(0.25) sepia(0.35);
-      transition: filter 2.2s ease-out;
     }
-    .ejecting-photo-frame.developed img {
-      filter: brightness(1) contrast(1.03) saturate(1.04) sepia(0.06);
+    .ejecting-photo-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #1b282d 0%, #141c20 100%);
+      opacity: 0.92;
+      will-change: opacity;
+      transition: opacity 2.2s ease-out;
+      pointer-events: none;
+    }
+    .ejecting-photo-frame.developed::after {
+      opacity: 0;
     }
     .ejecting-caption {
       font-family: 'Caveat', cursive;
@@ -1028,6 +1033,7 @@
       text-align: center;
       margin-top: calc(var(--u) * 13);
       line-height: 1.1;
+      overflow-wrap: break-word;
     }
     .flip-front .big-date {
       font-family: 'JetBrains Mono', monospace;
@@ -1073,6 +1079,7 @@
       line-height: 1.38;
       color: #2f241c;
       margin: auto 0;
+      overflow-wrap: break-word;
     }
     .back-sign {
       font-family: 'Caveat', cursive;
@@ -1243,4 +1250,41 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* Keyboard focus-visible indicator across all interactive controls */
+    .shutter-btn:focus-visible,
+    .pill-btn:focus-visible,
+    .ghost-btn:focus-visible,
+    .primary-btn:focus-visible,
+    .brand-cta:focus-visible,
+    .polaroid-print:focus-visible,
+    .folded-envelope:focus-visible,
+    .flip-scene:focus-visible {
+      outline: 2px solid #ffd8a3;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shutter-pulse {
+        animation: none;
+        display: none;
+      }
+      .polaroid-camera,
+      .flash-overlay,
+      .flash-overlay.fading,
+      .eject-bay,
+      .ejecting-card,
+      .ejecting-photo-frame::after,
+      .ejecting-caption,
+      .polaroid-print,
+      .letter-reward-wrap,
+      .folded-envelope,
+      .flip-card,
+      .modal-backdrop,
+      .toast {
+        animation: none;
+        transition-duration: 0.01ms;
+        transition-delay: 0ms;
+      }
     }

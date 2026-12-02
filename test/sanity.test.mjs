@@ -55,3 +55,11 @@ test('ModalBackdrop, semantic buttons, overscroll containment, and form attribut
   const editorModal = fs.readFileSync(path.resolve('src/components/EditorModal.tsx'), 'utf8');
   assert.ok(editorModal.includes('name="recipient"') && editorModal.includes('autoComplete="off"'), 'EditorModal inputs must declare name and autoComplete="off"');
 });
+
+test('CSS accessibility, reduced-motion, and compositor-only photo developing', async () => {
+  const css = fs.readFileSync(path.resolve('src/styles/polaroid.css'), 'utf8');
+  assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'), 'CSS must honor prefers-reduced-motion');
+  assert.ok(css.includes('.shutter-btn:focus-visible'), 'Shutter button must have focus-visible ring');
+  assert.ok(css.includes('.ejecting-photo-frame::after'), 'Ejecting photo frame must use compositor opacity overlay');
+  assert.ok(!css.includes('will-change: filter'), 'Heavy filter animation should be replaced by opacity overlay');
+});
