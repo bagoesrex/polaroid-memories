@@ -131,13 +131,6 @@ export default function App() {
     [soundEnabled]
   );
 
-  // Ejecting card preview
-  const handleEjectingCardClick = useCallback(() => {
-    if (!isBusy && currentShot > 0) {
-      handleSelectPrint(currentShot - 1);
-    }
-  }, [isBusy, currentShot, handleSelectPrint]);
-
   // Open letter modal
   const handleOpenLetter = useCallback(() => {
     setActiveModal('letter');
@@ -215,7 +208,6 @@ export default function App() {
             isDeveloped={isDeveloped}
             ejectingMemory={ejectingMemory}
             onShutterClick={handleShutter}
-            onEjectingCardClick={handleEjectingCardClick}
           />
 
           <div className="prints-section">

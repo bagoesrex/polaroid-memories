@@ -14,7 +14,6 @@ interface PolaroidCameraProps {
   isDeveloped: boolean;
   ejectingMemory: Memory | null;
   onShutterClick: () => void;
-  onEjectingCardClick: () => void;
 }
 
 export const PolaroidCamera = memo(function PolaroidCamera({
@@ -29,7 +28,6 @@ export const PolaroidCamera = memo(function PolaroidCamera({
   isDeveloped,
   ejectingMemory,
   onShutterClick,
-  onEjectingCardClick,
 }: PolaroidCameraProps) {
   const isRollEmpty = remainingCount === 0;
   const ledClass = isRollEmpty
@@ -112,7 +110,6 @@ export const PolaroidCamera = memo(function PolaroidCamera({
         isEjecting={isEjecting}
         isDeveloped={isDeveloped}
         memory={ejectingMemory}
-        onCardClick={onEjectingCardClick}
       />
 
       <p className="camera-hint">{hintText}</p>

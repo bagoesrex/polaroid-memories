@@ -31,3 +31,10 @@ test('Production build outputs exist and are optimized', async () => {
   // Previously bundle was >500kB with base64, now should be <300kB
   assert.ok(jsSize < 300 * 1024, `JS bundle (${jsSize} bytes) should be under 300kB`);
 });
+
+test('EjectBay does not expose phantom tab stop or dead button role', async () => {
+  const ejectBayFile = fs.readFileSync(path.resolve('src/components/EjectBay.tsx'), 'utf8');
+  assert.ok(!ejectBayFile.includes('tabIndex={0}'), 'EjectBay must not keep tabIndex={0} on hidden card');
+  assert.ok(!ejectBayFile.includes('role="button"'), 'EjectBay must not expose non-interactive card as button');
+  assert.ok(ejectBayFile.includes('aria-hidden={!isEjecting}'), 'EjectBay must hide collapsed bay from assistive tech');
+});

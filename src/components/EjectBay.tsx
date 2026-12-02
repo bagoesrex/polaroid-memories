@@ -5,30 +5,19 @@ interface EjectBayProps {
   isEjecting: boolean;
   isDeveloped: boolean;
   memory: Memory | null;
-  onCardClick: () => void;
 }
 
 export const EjectBay = memo(function EjectBay({
   isEjecting,
   isDeveloped,
   memory,
-  onCardClick,
 }: EjectBayProps) {
   return (
-    <div className={`eject-bay ${isEjecting ? 'ejecting' : ''}`}>
-      <div
-        className="ejecting-card"
-        role="button"
-        tabIndex={0}
-        title="Klik untuk melihat foto"
-        onClick={onCardClick}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onCardClick();
-          }
-        }}
-      >
+    <div
+      className={`eject-bay ${isEjecting ? 'ejecting' : ''}`}
+      aria-hidden={!isEjecting}
+    >
+      <div className="ejecting-card">
         <div
           className={`ejecting-photo-frame ${isDeveloped ? 'developed' : ''}`}
         >
@@ -36,6 +25,9 @@ export const EjectBay = memo(function EjectBay({
             <img
               src={memory.image}
               alt={memory.caption}
+              width={736}
+              height={652}
+              decoding="async"
             />
           )}
         </div>
