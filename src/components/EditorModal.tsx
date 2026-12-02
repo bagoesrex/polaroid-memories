@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import type { FormEvent, MouseEvent } from 'react';
+import type { FormEvent } from 'react';
 import type { GiftConfig } from '../types';
+import { ModalBackdrop } from './ModalBackdrop';
 
 interface EditorModalProps {
-  isOpen: boolean;
   config: GiftConfig;
   onSave: (newConfig: GiftConfig) => void;
   onClose: () => void;
 }
 
 export function EditorModal({
-  isOpen,
   config,
   onSave,
   onClose,
@@ -19,14 +18,6 @@ export function EditorModal({
   const [sender, setSender] = useState(config.sender);
   const [stickyNote, setStickyNote] = useState(config.stickyNote);
   const [letterBody, setLetterBody] = useState(config.letterBody);
-
-  if (!isOpen) return null;
-
-  const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -40,15 +31,9 @@ export function EditorModal({
   };
 
   return (
-    <div
-      className={`modal-backdrop ${isOpen ? 'open' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Kustomisasi demo GiftKuy"
-      onClick={handleBackdropClick}
-    >
+    <ModalBackdrop ariaLabel="Kustomisasi demo GiftKuy" onClose={onClose}>
       <form className="editor-card" onSubmit={handleSubmit}>
-        <p className="editor-title">Kustomisasi Demo GiftKuy.id</p>
+        <h2 className="editor-title">Kustomisasi Demo GiftKuy.id</h2>
         <p className="editor-sub">
           Ubah nama penerima, pengirim, dan isi surat untuk melihat bagaimana pengguna
           mengkustomisasi hadiah ini.
@@ -58,7 +43,9 @@ export function EditorModal({
           <label htmlFor="inputRecipient">Nama Penerima</label>
           <input
             id="inputRecipient"
+            name="recipient"
             type="text"
+            autoComplete="off"
             maxLength={32}
             value={recipient}
             onChange={(e) => setRecipient(e.target.value)}
@@ -70,7 +57,9 @@ export function EditorModal({
           <label htmlFor="inputSender">Nama Pengirim</label>
           <input
             id="inputSender"
+            name="sender"
             type="text"
+            autoComplete="off"
             maxLength={32}
             value={sender}
             onChange={(e) => setSender(e.target.value)}
@@ -82,7 +71,9 @@ export function EditorModal({
           <label htmlFor="inputSticky">Teks Sticky Note di Kamera</label>
           <input
             id="inputSticky"
+            name="stickyNote"
             type="text"
+            autoComplete="off"
             maxLength={40}
             value={stickyNote}
             onChange={(e) => setStickyNote(e.target.value)}
@@ -94,6 +85,8 @@ export function EditorModal({
           <label htmlFor="inputLetter">Isi Surat Rahasia</label>
           <textarea
             id="inputLetter"
+            name="letterBody"
+            autoComplete="off"
             value={letterBody}
             onChange={(e) => setLetterBody(e.target.value)}
             required
@@ -113,6 +106,6 @@ export function EditorModal({
           </button>
         </div>
       </form>
-    </div>
+    </ModalBackdrop>
   );
 }

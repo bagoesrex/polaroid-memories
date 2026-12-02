@@ -38,3 +38,20 @@ test('EjectBay does not expose phantom tab stop or dead button role', async () =
   assert.ok(!ejectBayFile.includes('role="button"'), 'EjectBay must not expose non-interactive card as button');
   assert.ok(ejectBayFile.includes('aria-hidden={!isEjecting}'), 'EjectBay must hide collapsed bay from assistive tech');
 });
+
+test('ModalBackdrop, semantic buttons, overscroll containment, and form attributes', async () => {
+  const modalPath = path.resolve('src/components/ModalBackdrop.tsx');
+  assert.ok(fs.existsSync(modalPath), 'ModalBackdrop.tsx must exist');
+  const modalFile = fs.readFileSync(modalPath, 'utf8');
+  assert.ok(modalFile.includes('Escape'), 'ModalBackdrop must handle Escape key');
+
+  const css = fs.readFileSync(path.resolve('src/styles/polaroid.css'), 'utf8');
+  assert.ok(css.includes('overscroll-behavior: contain;'), 'Modals must contain overscroll');
+
+  const printsGrid = fs.readFileSync(path.resolve('src/components/PrintsGrid.tsx'), 'utf8');
+  assert.ok(printsGrid.includes('<button') && printsGrid.includes('type="button"'), 'PrintsGrid cards must use semantic button');
+  assert.ok(!printsGrid.includes('role="button"'), 'PrintsGrid must not use div role=button');
+
+  const editorModal = fs.readFileSync(path.resolve('src/components/EditorModal.tsx'), 'utf8');
+  assert.ok(editorModal.includes('name="recipient"') && editorModal.includes('autoComplete="off"'), 'EditorModal inputs must declare name and autoComplete="off"');
+});

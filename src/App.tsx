@@ -161,17 +161,6 @@ export default function App() {
     });
   }, []);
 
-  // Keyboard shortcut (Escape to close all modals)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveModal(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
   // Save config from EditorModal
   const handleSaveConfig = useCallback(
     (newConfig: GiftConfig) => {
@@ -241,7 +230,6 @@ export default function App() {
 
       {activeModal === 'polaroid' && selectedPrintIndex !== null && (
         <PolaroidModal
-          isOpen
           memory={MEMORIES[selectedPrintIndex]}
           index={selectedPrintIndex}
           sender={config.sender}
@@ -255,7 +243,6 @@ export default function App() {
 
       {activeModal === 'letter' && (
         <LetterModal
-          isOpen
           config={config}
           onClose={() => setActiveModal(null)}
         />
@@ -263,7 +250,6 @@ export default function App() {
 
       {isDev && activeModal === 'editor' && (
         <EditorModal
-          isOpen
           config={config}
           onSave={handleSaveConfig}
           onClose={() => setActiveModal(null)}

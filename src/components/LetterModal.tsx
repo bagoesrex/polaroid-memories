@@ -1,32 +1,17 @@
-import type { MouseEvent } from 'react';
 import type { GiftConfig } from '../types';
+import { ModalBackdrop } from './ModalBackdrop';
 
 interface LetterModalProps {
-  isOpen: boolean;
   config: GiftConfig;
   onClose: () => void;
 }
 
-export function LetterModal({ isOpen, config, onClose }: LetterModalProps) {
-  if (!isOpen) return null;
-
-  const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
+export function LetterModal({ config, onClose }: LetterModalProps) {
   return (
-    <div
-      className={`modal-backdrop ${isOpen ? 'open' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Surat personal"
-      onClick={handleBackdropClick}
-    >
+    <ModalBackdrop ariaLabel="Surat personal" onClose={onClose}>
       <article className="letter-sheet">
         <p className="letter-date">JAKARTA · {config.letterDate}</p>
-        <h3 className="letter-salutation">Untuk {config.recipient},</h3>
+        <h2 className="letter-salutation">Untuk {config.recipient},</h2>
         <p className="letter-body">{config.letterBody}</p>
         <p className="letter-sign">selalu untukmu, {config.sender}</p>
       </article>
@@ -39,6 +24,6 @@ export function LetterModal({ isOpen, config, onClose }: LetterModalProps) {
           Lipat Kembali
         </button>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

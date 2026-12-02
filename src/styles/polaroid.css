@@ -713,6 +713,9 @@
     }
 
     .polaroid-print {
+      appearance: none;
+      border: none;
+      text-align: inherit;
       position: relative;
       width: calc(var(--u) * 150);
       background: linear-gradient(160deg, #fdfaf2 0%, #f3ead9 100%);
@@ -738,6 +741,7 @@
       z-index: 10;
     }
     .polaroid-print .img-box {
+      display: block;
       width: 100%;
       aspect-ratio: 1 / 1;
       background: #1a1e22;
@@ -758,6 +762,7 @@
       pointer-events: none;
     }
     .polaroid-print .caption {
+      display: block;
       font-family: 'Caveat', cursive;
       font-size: calc(var(--u) * 15.5);
       color: var(--ink-dark);
@@ -950,6 +955,8 @@
       align-items: center;
       justify-content: center;
       padding: calc(var(--u) * 20);
+      overscroll-behavior: contain;
+      outline: none;
       animation: fadeIn 0.24s ease;
     }
     .modal-backdrop.open {
@@ -962,6 +969,12 @@
 
     /* 3D Flippable Polaroid Modal (locked to --u) */
     .flip-scene {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: inherit;
+      display: block;
       width: calc(var(--u) * 320);
       height: calc(var(--u) * 396);
       perspective: calc(var(--u) * 1200);
@@ -969,6 +982,7 @@
       touch-action: manipulation;
     }
     .flip-card {
+      display: block;
       position: relative;
       width: 100%;
       height: 100%;
@@ -1082,6 +1096,7 @@
       max-width: 92vw;
       max-height: 76dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       background:
         linear-gradient(180deg, transparent 32.8%, rgba(110, 86, 62, 0.11) 33.2%, transparent 33.8%, transparent 66.2%, rgba(110, 86, 62, 0.11) 66.6%, transparent 67.2%),
         linear-gradient(160deg, #fcf8ef 0%, #f1e6d2 100%);
@@ -1127,6 +1142,7 @@
       max-width: 94vw;
       max-height: 84dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       background: #221913;
       border: 1px solid rgba(246, 239, 226, 0.18);
       border-radius: calc(var(--u) * 15);
