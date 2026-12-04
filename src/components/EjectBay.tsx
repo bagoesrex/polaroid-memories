@@ -28,6 +28,7 @@ export const EjectBay = memo(function EjectBay({
               width={736}
               height={652}
               decoding="async"
+              fetchPriority="high"
             />
           )}
         </div>

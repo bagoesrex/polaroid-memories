@@ -21,6 +21,37 @@ const DevEditorModal = import.meta.env.DEV
   ? lazy(() => import('./components/EditorModal').then((m) => ({ default: m.EditorModal })))
   : null;
 
+const preloadedImages = new Map<string, Promise<void>>();
+
+function preloadMemoryImage(src?: string): Promise<void> {
+  if (!src) return Promise.resolve();
+  const cached = preloadedImages.get(src);
+  if (cached) return cached;
+
+  const task = new Promise<void>((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.fetchPriority = 'low';
+    const done = () => resolve();
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = () => {
+      // Allow retrying on later shutter interaction if initial preload fails
+      preloadedImages.delete(src);
+      done();
+    };
+    img.src = src;
+  });
+
+  preloadedImages.set(src, task);
+  return task;
+}
+
 export default function App() {
   const [config, setConfig] = useState<GiftConfig>(DEFAULT_CONFIG);
   const [currentShot, setCurrentShot] = useState<number>(0);
@@ -64,6 +95,37 @@ export default function App() {
     };
   }, []);
 
+  // Silently preload and decode unique memory photos during idle time
+  useEffect(() => {
+    let cancelled = false;
+    const uniqueImages = [...new Set(MEMORIES.map((m) => m.image))];
+
+    const runPreload = async () => {
+      for (const src of uniqueImages) {
+        if (cancelled) return;
+        await preloadMemoryImage(src);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(() => {
+        void runPreload();
+      });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timerId = window.setTimeout(() => {
+      void runPreload();
+    }, 150);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, []);
+
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     if (toastTimerRef.current) {
@@ -98,6 +160,9 @@ export default function App() {
     setEjectingMemory(mem);
     setIsEjecting(true);
     setIsDeveloped(false);
+
+    // Ensure next shot in roll starts preloading while current photo ejects
+    void preloadMemoryImage(MEMORIES[shotIndex + 1]?.image);
 
     // 90ms: Release recoil and flash fading
     const t1 = window.setTimeout(() => {

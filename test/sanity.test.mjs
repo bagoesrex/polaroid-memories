@@ -121,3 +121,14 @@ test('Self-hosted fonts are preloaded locally without Google Fonts CDN', async (
     assert.ok(css.includes(`/fonts/${fontFile}`), `polaroid.css must reference /fonts/${fontFile}`);
   }
 });
+
+test('Memory photos preload silently in background and prioritize active eject', async () => {
+  const appFile = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
+  assert.ok(appFile.includes('preloadMemoryImage'), 'App.tsx must define silent memory image preloader');
+  assert.ok(appFile.includes('img.decode'), 'Preloader must decode images in background');
+  assert.ok(appFile.includes('requestIdleCallback'), 'Preloader must yield to initial render via requestIdleCallback');
+  assert.ok(appFile.includes('MEMORIES[shotIndex + 1]'), 'Shutter handler must ensure next shot preloads while ejecting');
+
+  const ejectBayFile = fs.readFileSync(path.resolve('src/components/EjectBay.tsx'), 'utf8');
+  assert.ok(ejectBayFile.includes('fetchPriority="high"'), 'Active ejecting photo must use fetchPriority="high"');
+});
