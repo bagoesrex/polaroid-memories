@@ -105,3 +105,19 @@ test('Review fixes: overflow-wrap anywhere, reduced-motion flash/recoil, multi-s
   const polaroidModal = fs.readFileSync(path.resolve('src/components/PolaroidModal.tsx'), 'utf8');
   assert.ok(!polaroidModal.includes('aria-label="Balik foto polaroid"'), 'flip-scene button must not mask caption/backNote from screen readers');
 });
+
+test('Self-hosted fonts are preloaded locally without Google Fonts CDN', async () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+  const css = fs.readFileSync(path.resolve('src/styles/polaroid.css'), 'utf8');
+  assert.ok(!html.includes('fonts.googleapis.com'), 'index.html should not depend on external Google Fonts CDN');
+
+  for (const fontFile of ['caveat-latin.woff2', 'inter-latin.woff2', 'jetbrains-mono-latin.woff2']) {
+    assert.ok(fs.existsSync(path.resolve('public/fonts', fontFile)), `public/fonts/${fontFile} must exist`);
+    assert.ok(fs.existsSync(path.resolve('dist/fonts', fontFile)), `dist/fonts/${fontFile} must be built`);
+    assert.ok(
+      html.includes(`rel="preload"`) && html.includes(`/fonts/${fontFile}`),
+      `index.html must preload /fonts/${fontFile}`
+    );
+    assert.ok(css.includes(`/fonts/${fontFile}`), `polaroid.css must reference /fonts/${fontFile}`);
+  }
+});
